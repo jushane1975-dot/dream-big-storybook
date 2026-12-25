@@ -154,19 +154,30 @@
     let pageFlip = null;
     let currentPage = 1;
     let bgmPlaying = false;
+    let narrationActive = false;
 
     const bgmAudio = document.getElementById("bgm-audio");
     const bgmBtn = document.getElementById("bgm-btn");
     const readBtn = document.getElementById("read-btn");
     bgmAudio.volume = 0.2;
 
-    // Ilagay o i-adjust dito ang text ng bawat page (1 to 15)
+    // Kumpletong narration text (Pages 1 to 15)
     const STORY_TEXT = {
       1: "Dream Big, Little Boy!",
-      2: "Once upon a time, in a small community in Davao City, there lived a young boy named Paolo. Every morning, Paolo woke up early, prepared for school, and dreamed of a better future.",
-      3: "Going to school was not always easy for Paolo. During lunchtime, he would quietly drink water while watching his classmates eat.",
-      14: "Paolo's journey teaches us that our beginnings do not define our future. A big dream begins with a small step.",
-      15: "Dream big. Work hard. Never give up. The end."
+      2: "Once upon a time, in a small community in Davao City, there lived a young boy named Paolo. Paolo lived with his parents in a small house. His family did not have much money, but they had something very special: love for one another. Every morning, Paolo woke up early, prepared for school, and dreamed of a better future. Going to school was not always easy for Paolo. Sometimes, his mother could only give him a few coins for his allowance. On other days, he had no money at all. During lunchtime, he would quietly drink water while watching his classmates eat. Sometimes, his stomach would rumble, but he never complained.",
+      3: "Going to school was not always easy for Paolo. Sometimes, his mother could only give him a few coins for his allowance. On other days, he had no money at all. During lunchtime, he would quietly drink water while watching his classmates eat. Sometimes, his stomach would rumble, but he never complained.",
+      4: "Even when life was difficult, Paolo never stopped going to school. He listened carefully to his teachers, finished his assignments, and studied whenever he could. He used old notebooks and borrowed books whenever he could. While other children played, Paolo sometimes stayed a little longer to finish his work. He knew that every lesson he learned was another step toward his dream. One day, Paolo's teacher noticed that he was always quiet during lunchtime. She gently asked, Paolo, are you okay? Why don't you eat during recess? Paolo smiled shyly and answered, Sometimes, Ma'am, I don't have money for food. His teacher felt touched by his honesty. She reminded him, Paolo, never be ashamed of your situation. Your family's financial condition does not determine your worth.",
+      5: "One day, Paolo's teacher noticed that he was always quiet during lunchtime. She gently asked, Paolo, are you okay? Why don't you eat during recess? Paolo smiled shyly and answered, Sometimes, Ma'am, I don't have money for food. His teacher felt touched by his honesty. She reminded him, Paolo, never be ashamed of your situation. Your family's financial condition does not determine your worth.",
+      6: "After school, Paolo did not simply rest. He helped his mother clean their little home, washed dishes, swept the floor, and sometimes helped his father with small tasks. He knew his parents worked hard every day just to provide for their family. One evening, he looked at his tired parents and made a promise to himself. Someday, I will help Mama and Papa. I will do everything I can to give them a better life. At night, Paolo studied under a small lamp. Sometimes, he felt tired. Sometimes, he wondered if his dreams were too big for a boy like him. But whenever he felt discouraged, he remembered his parents' sacrifices. He whispered to himself, I may not have everything today, but I have a dream. I will keep learning, keep trying, and never give up. His dream was simple: finish school, find a good job, and help his family escape poverty.",
+      7: "At night, Paolo studied under a small lamp. Sometimes, he felt tired. Sometimes, he wondered if his dreams were too big for a boy like him. But whenever he felt discouraged, he remembered his parents' sacrifices. He whispered to himself, I may not have everything today, but I have a dream. I will keep learning, keep trying, and never give up. His dream was simple: finish school, find a good job, and help his family escape poverty.",
+      8: "Years passed, and Paolo continued working hard. He faced difficult exams, challenging lessons, and many moments when he wanted to give up. But he kept going. Finally, the day came when Paolo graduated from high school. His parents watched proudly as he walked across the stage to receive his diploma. His mother had tears in her eyes. Paolo hugged his parents and said, This is only the beginning. I still have a bigger dream. Paolo wanted to go to college, but his family could not afford the expenses. He almost thought his dream would end there. However, he did not stop searching for opportunities. With the encouragement of his teachers, he applied for a scholarship. He studied hard, prepared for the examinations, and patiently waited for the results. One morning, he received wonderful news. He got the scholarship!",
+      9: "Paolo wanted to go to college, but his family could not afford the expenses. He almost thought his dream would end there. However, he did not stop searching for opportunities. With the encouragement of his teachers, he applied for a scholarship. He studied hard, prepared for the examinations, and patiently waited for the results. One morning, he received wonderful news. He got the scholarship!",
+      10: "College life was not easy. Paolo had to manage his time between studying, doing small part-time jobs, and taking care of his responsibilities. There were days when he was exhausted. There were nights when he cried because he missed his family. But every challenge reminded him why he started. He was not just studying for himself. He was building a future where his family would no longer have to struggle so much. After years of hard work, Paolo finally graduated from college. He wore his graduation gown proudly and held his diploma tightly. His parents stood beside him, smiling with happiness. Paolo looked at them and remembered the days when he had no allowance. He hugged them and said, Mama, Papa, we made it! Thank you for never giving up on me.",
+      11: "After years of hard work, Paolo finally graduated from college. He wore his graduation gown proudly and held his diploma tightly. His parents stood beside him, smiling with happiness. Paolo looked at them and remembered the days when he had no allowance. He hugged them and said, Mama, Papa, we made it! Thank you for never giving up on me.",
+      12: "Years later, Paolo became a successful professional. He found a good job, worked hard, and eventually started his own business. He bought a comfortable home for his parents and made sure they had everything they needed. The little boy who once had no money for lunch had grown into a man who could provide for his family. But Paolo never forgot where he came from. He remained humble, kind, and grateful. One day, Paolo visited the school where he once studied. He saw children who reminded him of his younger self. Some had old school bags. Some had worn-out shoes. Others had very little money for their daily needs. Paolo smiled and told them: I was once just like you. I know how difficult life can be. But please, do not let your situation stop you from dreaming. He started helping children from struggling families by providing school supplies, meals, and scholarships.",
+      13: "One day, Paolo visited the school where he once studied. He saw children who reminded him of his younger self. Some had old school bags. Some had worn-out shoes. Others had very little money for their daily needs. Paolo smiled and told them: I was once just like you. I know how difficult life can be. But please, do not let your situation stop you from dreaming. He started helping children from struggling families by providing school supplies, meals, and scholarships.",
+      14: "Paolo's journey teaches us that our beginnings do not define our future. Life may give us challenges, but we can continue moving forward with courage, determination, and hope. Remember: Never be ashamed of being poor. Appreciate your parents and their sacrifices. Study hard and value your education. Ask for help when you need it. Be kind and grateful. When you become successful, help others too. A big dream begins with a small step. Your future is still waiting for you! Dream big. Work hard. Never give up. Paolo was once a little boy with an empty lunchbox and a heart full of dreams. Through determination, education, kindness, and the support of others, he discovered that difficult beginnings do not have to mean difficult endings. Because every child deserves the chance to dream big! The End.",
+      15: "Dream big. Work hard. Never give up. Paolo was once a little boy with an empty lunchbox and a heart full of dreams. Through determination, education, kindness, and the support of others, he discovered that difficult beginnings do not have to mean difficult endings. Because every child deserves the chance to dream big! The End."
     };
 
     document.getElementById("password-input").addEventListener("keypress", function(e) {
@@ -246,26 +257,39 @@
       }
     };
 
-    // Built-in Browser Narration (Web Speech API)
+    // Sentence-chunked Built-in Browser Narration (Web Speech API)
     function speakPage(pageNum) {
       if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
+      stopNarration();
 
-      const text = STORY_TEXT[pageNum] || ("Page " + pageNum);
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-US";
-      utter.rate = 0.95;
-      utter.pitch = 1.05;
+      const rawText = (STORY_TEXT[pageNum] || ("Page " + pageNum)).trim();
+      const sentences = rawText.match(/[^.!?]+[.!?]*\s*/g) || [rawText];
 
-      utter.onstart = () => { readBtn.textContent = "⏹ Stop Reading"; };
-      utter.onend = () => { readBtn.textContent = "🔊 Read Page"; };
-      utter.onerror = () => { readBtn.textContent = "🔊 Read Page"; };
+      narrationActive = true;
+      readBtn.textContent = "⏹ Stop Reading";
 
-      window.speechSynthesis.speak(utter);
+      sentences.forEach((sentence, idx) => {
+        const clean = sentence.trim();
+        if (!clean) return;
+
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = "en-US";
+        utter.rate = 0.95;
+        utter.pitch = 1.05;
+
+        if (idx === sentences.length - 1) {
+          utter.onend = () => stopNarration();
+        }
+        utter.onerror = () => {
+          if (idx === sentences.length - 1) stopNarration();
+        };
+
+        window.speechSynthesis.speak(utter);
+      });
     }
 
     readBtn.onclick = () => {
-      if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+      if (narrationActive || ("speechSynthesis" in window && window.speechSynthesis.speaking)) {
         stopNarration();
         return;
       }
@@ -273,6 +297,7 @@
     };
 
     function stopNarration() {
+      narrationActive = false;
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
