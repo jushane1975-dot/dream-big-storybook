@@ -145,10 +145,8 @@
     </div>
   </div>
 
-  <!-- Audio Elements -->
-  <audio id="flip-sound" src="flip.mp3" preload="auto"></audio>
-  <audio id="bgm-audio" src="bg-music.mp3" loop preload="auto"></audio>
-  <audio id="narration-audio" preload="none"></audio>
+  <!-- Optional Background Music (kung may bg-music.mp3 ka sa repo) -->
+  <audio id="bgm-audio" src="bg-music.mp3" loop preload="none"></audio>
 
   <script>
     const ACCESS_PASSWORD = "DezEbook2026";
@@ -157,15 +155,19 @@
     let currentPage = 1;
     let bgmPlaying = false;
 
-    const flipSound = document.getElementById("flip-sound");
     const bgmAudio = document.getElementById("bgm-audio");
-    const narrationAudio = document.getElementById("narration-audio");
     const bgmBtn = document.getElementById("bgm-btn");
     const readBtn = document.getElementById("read-btn");
+    bgmAudio.volume = 0.2;
 
-    // Hinaan nang kaunti ang background music para hindi matabunan ang narration
-    bgmAudio.volume = 0.25;
-    flipSound.volume = 0.5;
+    // Ilagay o i-adjust dito ang text ng bawat page (1 to 15)
+    const STORY_TEXT = {
+      1: "Dream Big, Little Boy!",
+      2: "Once upon a time, in a small community in Davao City, there lived a young boy named Paolo. Every morning, Paolo woke up early, prepared for school, and dreamed of a better future.",
+      3: "Going to school was not always easy for Paolo. During lunchtime, he would quietly drink water while watching his classmates eat.",
+      14: "Paolo's journey teaches us that our beginnings do not define our future. A big dream begins with a small step.",
+      15: "Dream big. Work hard. Never give up. The end."
+    };
 
     document.getElementById("password-input").addEventListener("keypress", function(e) {
       if (e.key === "Enter") unlockBook();
@@ -215,12 +217,6 @@
         currentPage = e.data + 1;
         document.getElementById("page-indicator").textContent =
           "Page " + currentPage + " / " + TOTAL_PAGES;
-
-        // Play page flip sound
-        flipSound.currentTime = 0;
-        flipSound.play().catch(() => {});
-
-        // Stop previous narration kapag lumipat ng page
         stopNarration();
       });
 
@@ -228,43 +224,58 @@
       document.getElementById("next-btn").onclick = () => pageFlip.flipNext();
     }
 
-    // Background Music Toggle
+    // Background Music Toggle (walang pop-up alert kung wala pang bg-music.mp3)
     bgmBtn.onclick = () => {
       if (bgmPlaying) {
         bgmAudio.pause();
         bgmBtn.textContent = "🎵 Music: OFF";
         bgmBtn.classList.add("off");
+        bgmPlaying = false;
       } else {
-        bgmAudio.play().catch(() => alert("Ilagay ang bg-music.mp3 sa parehong folder ng HTML file."));
-        bgmBtn.textContent = "🎵 Music: ON";
-        bgmBtn.classList.remove("off");
+        bgmAudio.play()
+          .then(() => {
+            bgmBtn.textContent = "🎵 Music: ON";
+            bgmBtn.classList.remove("off");
+            bgmPlaying = true;
+          })
+          .catch(() => {
+            bgmBtn.textContent = "🎵 No Music File";
+            bgmBtn.classList.add("off");
+            bgmPlaying = false;
+          });
       }
-      bgmPlaying = !bgmPlaying;
     };
 
-    // Per-page Read-Aloud Narration
+    // Built-in Browser Narration (Web Speech API)
+    function speakPage(pageNum) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+
+      const text = STORY_TEXT[pageNum] || ("Page " + pageNum);
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.95;
+      utter.pitch = 1.05;
+
+      utter.onstart = () => { readBtn.textContent = "⏹ Stop Reading"; };
+      utter.onend = () => { readBtn.textContent = "🔊 Read Page"; };
+      utter.onerror = () => { readBtn.textContent = "🔊 Read Page"; };
+
+      window.speechSynthesis.speak(utter);
+    }
+
     readBtn.onclick = () => {
-      if (!narrationAudio.paused) {
+      if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
         stopNarration();
         return;
       }
-      narrationAudio.src = "audio/" + currentPage + ".mp3";
-      narrationAudio.play()
-        .then(() => {
-          readBtn.textContent = "⏹ Stop Reading";
-        })
-        .catch(() => {
-          alert("Walang nakitang audio/" + currentPage + ".mp3 para sa page na ito.");
-        });
-    };
-
-    narrationAudio.onended = () => {
-      stopNarration();
+      speakPage(currentPage);
     };
 
     function stopNarration() {
-      narrationAudio.pause();
-      narrationAudio.currentTime = 0;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
       readBtn.textContent = "🔊 Read Page";
     }
   </script>
